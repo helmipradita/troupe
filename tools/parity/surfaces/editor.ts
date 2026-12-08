@@ -1,6 +1,6 @@
 import type { Surface } from '../types'
 import { resetAlpha } from '../world'
-import { click, css, DASHBOARD, label, press, see, step, txt, type } from './dsl'
+import { click, css, DASHBOARD, gone, label, press, see, step, txt, type } from './dsl'
 import { openExplorer } from './explorer'
 
 const OPEN_APP = [
@@ -28,6 +28,19 @@ export const EDITOR: Surface[] = [
     title: 'Markdown editor',
     source: { journey: 'starter' },
     steps: OPEN_GUIDE
+  },
+  {
+    id: 'editor.frontmatter',
+    area: 'editor',
+    title: 'Markdown front matter properties',
+    source: { journey: 'starter' },
+    steps: [
+      DASHBOARD,
+      step('b-tree', [openExplorer, click(txt('docs'))], see('meta.md')),
+      step('c-open', [click(txt('meta.md'))], see('Properties', 'Doc', 'Add property')),
+      step('d-empty', [click(label('Add property')), click(label('Add'))], see('Key cannot be empty')),
+      step('e-remove', [click(label('Remove status'))], gone('sketch'))
+    ]
   },
   {
     id: 'editor.go-to-line',

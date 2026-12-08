@@ -112,6 +112,7 @@ function seedAlphaRepo(dir: string): string {
   write(dir, 'README.md', '# alpha\n\nThe matrix project.\n')
   write(dir, 'src/app.ts', APP_TS)
   write(dir, 'docs/guide.md', GUIDE_MD)
+  write(dir, 'docs/meta.md', '---\ntitle: Doc\nstatus: sketch\n---\n\n# Meta\n')
   git(dir, 'init', '-q', '-b', 'main')
   git(dir, 'add', '.')
   git(dir, 'commit', '-q', '-m', 'initial commit')

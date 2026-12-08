@@ -6,12 +6,15 @@
 //! tab's view state. Its methods are the user's actions; [`Editors::effects`] collects what
 //! needs the server (reads and writes), which the app drains. [`view`] draws one file.
 
+mod frontmatter;
 mod keys;
 mod markdown;
 mod outline;
 mod view;
 mod view_find;
 
+#[cfg(test)]
+mod frontmatter_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
@@ -203,6 +206,8 @@ pub struct Editors {
     pub images: Option<Images>,
     /// Shared Markdown outline settings (`toc-settings-store`).
     pub toc: TocSettings,
+    /// In-progress front matter fields, by file path (`FrontmatterProperties`).
+    pub fm: BTreeMap<String, frontmatter::File>,
 }
 
 /// The app's picture for an image `src` of the Markdown file `path`, if it has one yet.
@@ -212,6 +217,7 @@ impl Editors {
     pub fn step(&mut self, event: Event) {
         let fx = store::step(&mut self.docs, event, self.now);
         self.effects.extend(fx);
+        self.sync_frontmatter();
         let waiting: Vec<String> = self.lines.keys().cloned().collect();
         for path in waiting {
             self.settle_line(&path);
@@ -315,6 +321,9 @@ impl Editors {
         let changed = doc.editor.apply(command, now);
         if changed && let Some(pane) = self.panes.get_mut(path) {
             pane.reveal = true;
+        }
+        if changed {
+            self.sync_frontmatter();
         }
         changed
     }
