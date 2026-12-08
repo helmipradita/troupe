@@ -764,6 +764,8 @@ fn setup(state: &mut State, wake: Waker) {
     let editor_images = editor_images::EditorImages::new(wake.clone());
     let lookup = editor_images.clone();
     state.editors.images = Some(std::rc::Rc::new(move |file: &str, src: &str| lookup.get(file, src)));
+    let svg = editor_images.clone();
+    state.editors.svg = Some(std::rc::Rc::new(move |text: &str| svg.raster_svg(text)));
     state.editor_images = Some(editor_images);
     state.viewers.waker = Some(wake.clone());
     #[cfg(target_arch = "wasm32")]
